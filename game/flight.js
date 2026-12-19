@@ -31,20 +31,26 @@ export function launch(route=0, seed=1) {
   if(route===1 || route===4){
     for(const z of [500,726,1160,1595]){
       const x = z===726 ? 28 : z===1595 ? 3 : -12;
-      add('spire',z,x-58,103,28);
+      add('spire',z,x-(route===4 && z===1595 ? 109 : 58),103,28);
       add('spire',z,x+58,100,28);
     }
-    for(const z of [123,920,1450]) add('lift',z,z===920 ? 19 : -19,0,32,174);
+    add('lift',123,-19,0,32,174);
+    add('lift',920,19,0,32,174);
+    add('lift',1450,route===4?-49:-19,0,32,174);
   }
   if(route===2 || route===4){
-    for(const [z,x] of [[196,42],[555,-43],[787,-30],[1070,53],[1270,28],[1550,-53]]){
+    // Cross the last storm before entering the left lift / right headwind fork.
+    const lastStorm=route===4 ? [1400,44] : [1550,-53];
+    for(const [z,x] of [[196,42],[555,-43],[787,-30],[1070,53],[1270,28],lastStorm]){
       add('storm',z,x,0,24,54);
     }
   }
   if(route>=3){
     for(const [z,x] of [[130,-9],[621,19],[994,-11],[1422,0]]){
-      add('ice',z,x,0,50,144);
-      add('warm',z+150,x+(x>0 ? 22 : -23),0,23,77);
+      const fork=route===4 && z===1422;
+      add('ice',z,fork?29:x,0,50,fork?183:144);
+      // Thaw before the fork or stay low in the headwind to line up the mailbox.
+      add('warm',fork?1342:z+150,fork?-65:x+(x>0 ? 22 : -23),0,23,77);
     }
   }
   return {route,seed,gates,cells,x:0,y:51,z:0,vx:0,vy:0,speed:51,bank:0,heading:routes[route].bearing,
@@ -135,8 +141,23 @@ export function autopilot(s){
   const aim=clamp(1-(d-65)/380,0,1);
   const last=s.gates[s.count-1] || {x:0,y:51};
   const x=last.x+(g.x-last.x)*aim, y=last.y+(g.y-last.y)*aim;
-  return {turn:clamp((x-s.x-s.vx*.11)/19,-1,1),
+  const controls={turn:clamp((x-s.x-s.vx*.11)/19,-1,1),
     pitch:g.mail?clamp((g.y-s.y-s.vy*.19)/8,-1,1):clamp((y-s.y-s.vy*.12)/14,-1,1),dive};
+  // On leg three stay low along the coast, ride the canyon lift or dive left of the rain.
+  if(s.count===2){
+    if(s.route===0 && d>161) controls.pitch=clamp((y-12-s.y-s.vy*.12)/14,-1,1);
+    if(s.route===1 && d<347 && d>299){
+      controls.pitch=.54;
+      controls.turn=-.49;
+    }
+    if(s.route===2 && d<255 && d>222){
+      controls.dive=true;
+      controls.pitch=-.12;
+      controls.turn=-.81;
+    }
+  }
+  if(s.route===4 && g.mail && d>180) controls.pitch=clamp((g.y+(d-230)*.055-s.y-s.vy*.19)/8,-1,1);
+  return controls;
 }
 export function replay(route,seed,distance){
   const s=launch(route,seed);

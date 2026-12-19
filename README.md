@@ -27,7 +27,7 @@ Follow the dotted approach through three stamp rings in order, then fly through 
 | II · Thermal Canyon 热气流峡谷 | Ride gold updrafts through high gates and turn between paired mesas. | 33 s |
 | III · Storm Front 雷暴云层 | Watch the moving rain. Yellow boundaries flash before a bolt hits. Rain slows the glider and pulls it down. | 33 s |
 | IV · Frost Steppe 逆风雪原 | Headwinds cut airspeed. Frost dulls steering until amber currents thaw the wings. | 38 s |
-| V · Starlight Mail 星夜邮路 | Chain dives and thermals through wind, ice, rocks and storms. Reach the runway within 36 seconds. | 32 s |
+| V · Starlight Mail 星夜邮路 | Clear the storm, then choose lift on the left or a low approach through the headwind on the right. Reach the mailbox within 36 seconds. | 32 s |
 
 Each signed delivery earns **S** for a clean run at or below par, **A** for finishing with at least two hull points less than nine seconds over par, or **B** otherwise. The best letter for each route stays in local storage when available. In the logbook S, A and B earn 2, 1 and 0 points. Ten points earns S overall, five to nine A, and fewer than five B.
 

@@ -1,5 +1,5 @@
 import {clamp,weather,random} from './flight.js';
-import {c,local,end,shape,box,line,oval,arc,text,fade,light,tau,paper,ink,gold,mint,glow,unlit} from './ink.js';
+import {c,local,end,shape,box,line,oval,arc,light,tau,paper,ink,gold,mint,glow,unlit} from './ink.js';
 
 function spire(s,v,a){
   const q=v.project(a.x,0,a.z),p=v.p;
@@ -28,16 +28,25 @@ function spire(s,v,a){
   c.rotate(-Math.PI*.25);line(paper,2,-3,-3,3,3);line(paper,2,-3,3,3,-3);
   end();end();
 }
+function mist(radius,height,color){
+  c.save();
+  c.scale(radius,height*.55);
+  const tint=c.createRadialGradient(0,-1,0,0,-1,1);
+  tint.addColorStop(0,color+'42');
+  tint.addColorStop(.58,color+'27');
+  tint.addColorStop(1,color+'00');
+  c.fillStyle=tint;c.fillRect(-1,-2,2,2);c.restore();
+}
 function thermal(s,v,a){
   const q=v.project(a.x,0,a.z+a.length*.52);
   local(q.x,q.y,q.k); const w=a.r;
   const visibility=clamp((a.z+a.length-s.z)/85,0,1);
   c.globalAlpha=visibility;
   const col=a.kind==='warm'?'#ff9956':'#ffde61';
-  box(-w,-137,2*w,137,fade(-137,137,col+'00',col+'45',col+'18'));
+  mist(w,137,col);
   for(let i=0;i<11;i++){
     const y=-((i*13+s.t*23)%143), r=w*(.78+Math.sin(y*.14)*.15);
-    c.globalAlpha=clamp((y+141)/33,0,1)*.87*visibility;
+    c.globalAlpha=clamp((y+141)/33,0,1)*(a.kind==='warm'?.62:.72)*visibility;
     c.beginPath();c.ellipse(0,y,r,3.5,-.18,0,Math.PI*1.48);
     c.strokeStyle=i%2?col:'#fff8a1';c.lineWidth=1.05;c.stroke();
     if(i%3===0)line('#fff6aa',2.1,-8,y+3,0,y-2,8,y+3);
@@ -47,10 +56,10 @@ function thermal(s,v,a){
 function headwind(s,v,a){
   const q=v.project(a.x,0,a.z+a.length*.52);
   local(q.x,q.y,q.k);
-  c.globalAlpha=clamp((a.z+a.length-s.z)/110,0,1);
-  box(-a.r,-125,a.r*2,125,fade(-125,125,'#78dfff00','#73dcff40','#80dbff00'));
+  c.globalAlpha=clamp((a.z+a.length-s.z)/85,0,1);
+  mist(a.r,125,'#73dcff');
   for(let i=0;i<19;i++){
-    const y=-10-i*6,x=((i*421-s.t*33+6000)%120)-60;
+    const y=-10-i*6,x=((i*421-s.t*33+6000)%(a.r*1.4))-a.r*.7;
     line('#c4faffab',.45,x+15,y,x,y,x+4,y-2);
     if(i%5===0)line('#8dedff',.72,x+6,y+2,x-12,y+2);
   }
@@ -60,7 +69,7 @@ function thunderhead(s,v,a){
   const w=weather(a,s.t), q=v.project(w.x,0,a.z+a.length/2), r=a.r;
   const danger=w.warning || w.strike, pulse=1+Math.sin(s.t*16)*.25;
   local(q.x,q.y,q.k);
-  box(-r,-180,r*2,181,fade(-180,180,'#3b1f7300','#30226394','#835fcb59'));
+  mist(r,180,'#835fcb');
   for(let i=0;i<29;i++){
     const x=(i*.617%1-.5)*r*2,y=-(i*13-s.t*91+12000)%145;
     line('#bfc1ff86',.42,x,y,x-2,y+16);
@@ -74,9 +83,15 @@ function thunderhead(s,v,a){
   if(w.strike){
     const pts=[10,-192,-8,-158,4,-147,-15,-118,0,-123,-11,-96,5,-102,-7,-68,10,-74,-6,-43,2,-45,0,0];
     light(0,-69,52,'#ffbe4355');
-    glow('#ffa51c',22);line('#ffb323',4,...pts);line('#fffcab',2.7,...pts);line('#ffffff',1.1,...pts);
-    line('#fff8aa',.64,-6,-43,7,-37,5,-28,17,-22);
-    line('#fff8aa',.64,0,-123,12,-136,10,-145,20,-151);unlit();
+    glow('#ffa51c',18);
+    for(const [color,width] of [['#ffb323',3.2],['#fffcab',2.2],['#ffffff',1]]){
+      for(let j=0;j<pts.length-2;j+=2){
+        const taper=.35-pts[j+1]/225;
+        line(color,width*taper,...pts.slice(j,j+4));
+      }
+    }
+    line('#fff8aa',.51,-6,-43,4,-40,2,-35,12,-31,10,-26,17,-22);
+    line('#fff8aa',.55,5,-102,9,-97,8,-93,18,-85,14,-83,21,-73);unlit();
     light(0,0,21,'#fffce8');
   }else{
     local(0,-93,danger?pulse:1);

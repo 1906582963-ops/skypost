@@ -9,7 +9,7 @@ import {audioOn,engine,chime,mute} from './radio.js';
 const query=new URLSearchParams(location.search);
 const seed=Number(query.get('seed')??1)>>>0;
 const shot=[1,2,3,4,5].includes(+query.get('shot'))?+query.get('shot'):0;
-const distance=[0,1156,1020,1090,1140,1547];
+const distance=[0,1156,1020,1090,1140,1546];
 let s=shot?replay(shot-1,seed,distance[shot]):launch(0,seed);
 let mode=shot?'photo':'ready', records=[], best=[];
 try{
@@ -57,7 +57,9 @@ function controls(){
 function render(){
   const v=camera(s);
   c.lineJoin=c.lineCap='round';
+  c.save();
   skyAndSea(s,v);shores(s,v);airway(s,v);glider(s,v);slipstream(s);
+  c.restore();
   instruments(s);
   if(['result','paused','book'].includes(mode))card(s,mode,records,best);
   else help(s,mode==='ready');

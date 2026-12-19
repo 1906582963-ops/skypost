@@ -1,4 +1,4 @@
-import {random} from './flight.js';
+import {random,clamp,finish} from './flight.js';
 import {c,local,end,box,shape,line,oval,fade,light,paper,ink,gold} from './ink.js';
 
 // Zenith, haze, waterline, deep water, far ridge, near ridge, rock light,
@@ -11,10 +11,13 @@ export const palette=[
   ['#020923','#294584','#182e60','#060e29','#343e72','#202a58','#424a7e','#10183a','#42517f','#25386a','#ffcc87','#ffd34b']
 ];
 export function camera(s){
-  const horizon=270+s.vy*.65, cx=640-s.vx*4.6;
+  // Ease up behind the wing on final to keep the threshold lights in sight.
+  const approach=clamp((s.z-finish+410)/204,0,1);
+  const rise=9*approach*approach*(3-2*approach);
+  const horizon=270+s.vy*.65-rise*2.6, cx=640-s.vx*4.6;
   function project(x,y,z){
     const scale=762/Math.max(12,z-s.z+124);
-    return {x:cx+(x-s.x-s.vx*-.92)*scale,y:horizon+(s.y+33-y)*scale,k:scale};
+    return {x:cx+(x-s.x+s.vx*.92)*scale,y:horizon+(s.y+33+rise-y)*scale,k:scale};
   }
   return {horizon,cx,project,p:palette[s.route]};
 }
@@ -51,7 +54,7 @@ function peaks(s,view,layer,rand){
 export function skyAndSea(s,view){
   const {horizon:h,p}=view, rand=random(s.seed+343), star=s.route===4, storm=s.route===2;
   c.fillStyle=fade(0,h+22,p[0],p[1]);c.fillRect(0,0,1280,h+25);
-  const sun=(star?873:820)-s.x*.45, sy=star?142:151;
+  const sun=(star?782:820)-s.x*.45, sy=star?143:151;
   if(star){
     for(let i=0;i<380;i++){
       const x=rand()*1280,y=rand()*h,b=rand();
@@ -77,7 +80,7 @@ export function skyAndSea(s,view){
   c.globalAlpha=1;
   if(storm)for(let i=0;i<7;i++)cloud(i*245-85,107+rand()*66,330,125,'#1a1948',p[9],rand);
   peaks(s,view,0,rand);peaks(s,view,1,rand);
-  c.fillStyle=fade(h+14,432,p[2],p[3]);c.fillRect(0,h+14,1280,450);
+  c.fillStyle=fade(h+14,706-h,p[2],p[3]);c.fillRect(0,h+14,1280,706-h);
   for(let i=0;i<630;i++){
     const a=(rand()+s.z/1090)%1;
     const y=h+15+437*a*a, x=(rand()*1600-160)-s.x*a;
